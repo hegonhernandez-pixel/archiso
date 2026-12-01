@@ -30,7 +30,6 @@ libisoburn
 networkmanager
 sudo
 git
-base-devel
 btrfs-progs
 zram-generator
 zstd
@@ -50,9 +49,26 @@ addpkg(){ grep -qxF "$1" profile/packages.x86_64 || echo "$1" >> profile/package
 [[ "$ENLIGHTENMENT" == 1 ]] && addpkg enlightenment
 if [[ "$AMD_VULKAN" == 1 ]]; then
     addpkg vulkan-radeon
-    addpkg lib32-vulkan-radeon
 fi
-if [[ "$ALSA" == 1 ]]; then
+if [[ "$LXQT" == 1 ]] && { addpkg lxqt-session; addpkg lxqt-panel; addpkg pcmanfm-qt; }
+if [[ "$PIPEWIRE" == 1 ]]; then
+    addpkg pipewire
+    addpkg pipewire-pulse
+    addpkg wireplumber
+fi
+if [[ "$DEV_TOOLS" == 1 ]]; then
+    addpkg base-devel
+    addpkg cmake
+fi
+if [[ "$FONTS" == 1 ]]; then
+    addpkg noto-fonts
+    addpkg ttf-dejavu
+fi
+if [[ "$STEAM" == 1 || "$LXD" == 1 ]]; then
+    echo "STEAM y LXD requieren integrar sus repositorios y dependencias antes de construir." >&2
+    exit 2
+fi
+[[ "$ALSA" == 1 ]]; then
     addpkg alsa-utils
     addpkg alsa-ucm-conf
 fi
