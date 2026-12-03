@@ -19,7 +19,7 @@ boot_test() {
   log="$ROOT/out/boot-$mode.log"
   machine=pc
   [[ "$mode" == uefi ]] && machine=q35
-  qemu_args=(-machine "$machine,accel=tcg" -accel tcg -m 2048 -smp 2 -vga std -boot d -display none -serial "file:$log" -monitor none -no-reboot -net none -cdrom "$ISO")
+  qemu_args=(-machine "$machine,accel=tcg" -m 2048 -smp 2 -vga std -boot d -display none -serial "file:$log" -monitor none -no-reboot -net none -cdrom "$ISO")
   echo "QEMU accelerator=tcg machine=$machine" >> "$ROOT/out/BUILD-MANIFEST.txt"
   if [[ "$mode" == uefi ]]; then
     qemu-system-x86_64 -bios "$OVMF" "${qemu_args[@]}" > "$ROOT/out/qemu-$mode.log" 2>&1 &
