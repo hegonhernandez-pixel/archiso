@@ -14,6 +14,21 @@ if [[ ! -f profile/profiledef.sh ]]; then
     cp -a /usr/share/archiso/configs/releng/. profile/
 fi
 
+# CI serial console: make BIOS and UEFI boot progress observable in QEMU.
+while IFS= read -r -d '' cfg; do
+    case "$cfg" in
+        */syslinux/*.cfg)
+            sed -i -E '/^[[:space:]]*APPEND[[:space:]]/ { /console=ttyS0/! s/$/ console=ttyS0,115200n8 console=tty0/; }' "$cfg"
+            ;;
+        */efiboot/*.conf)
+            sed -i -E '/^[[:space:]]*options[[:space:]]/ { /console=ttyS0/! s/$/ console=ttyS0,115200n8 console=tty0/; }' "$cfg"
+            ;;
+        */grub/*.cfg)
+            sed -i -E '/^[[:space:]]*linux(efi)?[[:space:]]/ { /console=ttyS0/! s/$/ console=ttyS0,115200n8 console=tty0/; }' "$cfg"
+            ;;
+    esac
+done < <(find profile -type f \( -path '*/syslinux/*.cfg' -o -path '*/efiboot/*.conf' -o -path '*/grub/*.cfg' \) -print0)
+
 cat > profile/packages.x86_64 <<'PKG'
 base
 syslinux

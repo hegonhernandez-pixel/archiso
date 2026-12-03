@@ -36,8 +36,11 @@ printf 'zram\n' > "$overlay/etc/modules-load.d/compresso-zram.conf"
 cat > "$overlay/usr/bin/compresso-archiso-check" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
+serial() { echo "$1" > /dev/ttyS0 2>/dev/null || true; }
+serial COMPRESSOS_ARCHISO_SERVICE_STARTED
 test -x /usr/bin/compresso-engine
 test -x /usr/bin/compresso-vulkan
+serial COMPRESSOS_ARCHISO_ZVGA_BINARIES_PRESENT
 test -x /usr/bin/compressoctl
 test -f /usr/libexec/compresso/memoryd.py
 test -f /etc/compresso/memory.conf
@@ -45,9 +48,12 @@ test -f /usr/lib/systemd/system/compresso-memoryd.service
 pacman -Qq zram-generator >/dev/null 2>&1 && { echo "Conflicting zram-generator is installed" >&2; exit 1; }
 systemctl is-enabled compresso-memoryd.service 2>/dev/null | grep -qx enabled && { echo "Memory service must remain manual until reviewed" >&2; exit 1; }
 python -m py_compile /usr/libexec/compresso/*.py
-/usr/bin/compresso-engine status >/dev/null
+serial COMPRESSOS_ARCHISO_MEMORY_MODULE_READY
 /usr/bin/compressoctl help >/dev/null
-echo COMPRESSOS_ARCHISO_READY > /dev/ttyS0 2>/dev/null || true
+serial COMPRESSOS_ARCHISO_MEMORY_CLI_READY
+/usr/bin/compresso-engine status >/dev/null
+serial COMPRESSOS_ARCHISO_ZVGA_READY
+serial COMPRESSOS_ARCHISO_READY
 EOF
 chmod 0755 "$overlay/usr/bin/compresso-archiso-check"
 cat > "$overlay/etc/systemd/system/compresso-archiso-ready.service" <<'EOF'

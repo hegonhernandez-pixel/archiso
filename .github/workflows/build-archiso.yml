@@ -1,5 +1,9 @@
 name: ArchISO + CompressOS-HAL
 
+concurrency:
+  group: archiso-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [master]
@@ -78,6 +82,19 @@ jobs:
           grep -F 'El Torito boot img' archiso/out/el-torito.txt
           test "$(grep -c 'El Torito boot img' archiso/out/el-torito.txt)" -ge 2
 
+      - name: Preserve ArchISO checkpoint before QEMU boot test
+        uses: actions/upload-artifact@v4
+        with:
+          name: compressos-archiso-hal-x86_64-unvalidated
+          path: |
+            archiso/out/CompressOS-ArchISO-HAL-x86_64.iso
+            archiso/out/SHA256SUMS
+            archiso/out/BUILD-MANIFEST.txt
+            archiso/out/el-torito.txt
+            archiso/out/system-area.txt
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Boot BIOS and UEFI in QEMU
         run: |
           bash archiso/scripts/50-test-hybrid-boot.sh archiso/out/CompressOS-ArchISO-HAL-x86_64.iso
@@ -90,6 +107,8 @@ jobs:
             echo "uefi=COMPRESSOS_ARCHISO_READY"
             sha256sum archiso/out/CompressOS-ArchISO-HAL-x86_64.iso
           } >> archiso/out/BUILD-MANIFEST.txt
+          chmod u+w archiso/out/SHA256SUMS
+          (cd archiso/out && sha256sum BUILD-MANIFEST.txt >> SHA256SUMS && sha256sum -c SHA256SUMS)
 
       - uses: actions/upload-artifact@v4
         if: success()
@@ -114,7 +133,13 @@ jobs:
           name: archiso-build-diagnostics
           path: |
             archiso/logs/
-            archiso/out/
+            archiso/out/boot-bios.log
+            archiso/out/boot-uefi.log
+            archiso/out/qemu-bios.log
+            archiso/out/qemu-uefi.log
+            archiso/out/el-torito.txt
+            archiso/out/system-area.txt
+            archiso/out/BUILD-MANIFEST.txt
             ${{ runner.temp }}/archiso-build.log
             ${{ runner.temp }}/zvga-build/
           if-no-files-found: ignore
