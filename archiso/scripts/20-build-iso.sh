@@ -51,7 +51,11 @@ addpkg(){ grep -qxF "$1" profile/packages.x86_64 || echo "$1" >> profile/package
 if [[ "$AMD_VULKAN" == 1 ]]; then
     addpkg vulkan-radeon
 fi
-if [[ "$LXQT" == 1 ]] && { addpkg lxqt-session; addpkg lxqt-panel; addpkg pcmanfm-qt; }
+if [[ "$LXQT" == 1 ]]; then
+    addpkg lxqt-session
+    addpkg lxqt-panel
+    addpkg pcmanfm-qt
+fi
 if [[ "$PIPEWIRE" == 1 ]]; then
     addpkg pipewire
     addpkg pipewire-pulse
