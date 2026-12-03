@@ -16,6 +16,7 @@ fi
 
 cat > profile/packages.x86_64 <<'PKG'
 base
+syslinux
 linux
 linux-firmware
 mkinitcpio
