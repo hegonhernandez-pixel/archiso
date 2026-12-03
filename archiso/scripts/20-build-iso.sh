@@ -21,6 +21,8 @@ linux
 linux-firmware
 mkinitcpio
 mkinitcpio-archiso
+mkinitcpio-nfs-utils
+nbd
 arch-install-scripts
 grub
 efibootmgr

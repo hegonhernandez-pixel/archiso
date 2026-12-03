@@ -25,7 +25,7 @@ jobs:
       image: archlinux:latest
       options: --privileged
     env:
-      COMPRESSO_HAL_SHA: da8e0a9c9bf3302bc2348f64479a44137499685e
+      COMPRESSO_HAL_SHA: 938f2a421bcb78c7ff2457548121810d6bf4ec71
     steps:
       - name: Bootstrap Arch package manager and Git
         run: |
